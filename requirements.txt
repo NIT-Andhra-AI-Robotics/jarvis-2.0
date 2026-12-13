@@ -1,0 +1,6 @@
+openai
+aiosqlite
+fastapi
+uvicorn
+pydantic
+-r mcp/requirements.txt

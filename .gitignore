@@ -1,3 +1,25 @@
-virenv
-/.env
+# Virtual environments
+virenv/
+venv/
+.venv/
+
+# Python cache
 __pycache__/
+*.pyc
+*.pyo
+
+# SQLite database
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Environment variables and secrets
+.env
+
+# Testing cache
+.pytest_cache/
+
+# IDE configuration
+.vscode/
+.idea/
