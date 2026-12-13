@@ -1,5 +1,7 @@
 FROM python:3.15-slim-bookworm
 
+ENV PYTHON_LAZY_IMPORTS=all
+
 RUN groupadd --gid 10001 sandbox \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin sandbox
 
