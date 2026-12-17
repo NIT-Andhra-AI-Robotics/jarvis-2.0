@@ -1,0 +1,61 @@
+# Jarvis 2.0 — Frontend (Core Chat & Authentication)
+
+The web app people use to sign in and chat with Jarvis.
+
+**Status:** Stage 1 — project setup, page routing, and the Login and Signup screens.
+There is **no backend yet**, so signing in or signing up shows "Can't reach the Jarvis server".
+That is expected: the forms make real requests and nothing is faked.
+
+## Run it
+
+Needs Node.js 22 or newer (tested on 22 and 24).
+
+```sh
+cd frontend
+npm install          # first time only, and whenever package.json changes
+cp .env.example .env.local   # optional: your own settings (Windows: copy .env.example .env.local)
+npm run dev          # open the address it prints (usually http://localhost:5173)
+```
+
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Type-checks, then builds the production files into `dist/` |
+| `npm run typecheck` | Checks TypeScript types only |
+| `npm run lint` | Checks code quality and accessibility rules (ESLint) — must show no warnings |
+| `npm run preview` | Serves the built `dist/` locally |
+
+## Settings (`.env.local`)
+
+| Setting | Meaning |
+|---|---|
+| `VITE_API_BASE_URL` | Where API requests go. Keep `/api` in development. |
+| `VITE_DEV_API_TARGET` | Backend address Vite forwards `/api` to in development. |
+| `VITE_ENABLE_GOOGLE_AUTH` | `true` shows "Continue with Google". Keep `false` until the backend supports it. |
+| `VITE_ALLOWED_EMAIL_DOMAINS` | Comma-separated college email domains for signup. Empty = any email. |
+
+## Folder structure
+
+```
+src/
+  app/            app-wide setup — router.tsx lists every page address
+  pages/          one file per screen (Login, Signup, Chat placeholder, 404)
+  features/
+    auth/         everything about signing in: forms, checks, API calls, data types
+  components/ui/  reusable building blocks (Button, TextField, PasswordField, Alert, Logo)
+  lib/            shared helpers: settings (env), Axios client (http), error messages (errors)
+  styles/         Tailwind setup and the design tokens (colours, fonts)
+```
+
+Each feature keeps its own screens, logic and API calls together, so chat (next stage) lives in
+`features/chat/` without touching auth.
+
+## How it talks to the backend
+
+- Normal requests use the Axios client in `src/lib/http.ts`, with cookies included.
+- The session is expected to be an **httpOnly cookie** set by the backend (the browser can't read it,
+  which protects it from malicious scripts). No tokens are stored in the browser.
+- In development, Vite forwards `/api/...` to `VITE_DEV_API_TARGET`, so the browser sees one origin.
+- Endpoints and data shapes are in `docs/api-contract.md` (added in the next stage, for agreement
+  with the backend team).

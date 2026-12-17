@@ -1,0 +1,96 @@
+@import '@fontsource/chakra-petch/500.css';
+@import '@fontsource/chakra-petch/600.css';
+@import '@fontsource-variable/ibm-plex-sans/wght.css';
+@import 'tailwindcss';
+
+/* Design tokens — the only colours and fonts the app uses. */
+@theme {
+  --color-hull: #0a111d; /* page background: deep navy, not black */
+  --color-panel: #101a2a; /* raised surfaces */
+  --color-field: #0d1624; /* input backgrounds */
+  --color-line: #22314a; /* borders and dividers */
+  --color-ink: #e7edf6; /* main text, primary button */
+  --color-muted: #8e9bb2; /* secondary text */
+  --color-arc: #7cc8ff; /* Jarvis signal: mark, focus, links */
+  --color-amber: #f0b557; /* reserved for "working" states (tool calls) */
+  --color-danger: #ff8a80; /* errors */
+
+  --font-display: 'Chakra Petch', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh bg-hull font-sans text-[15px] leading-relaxed text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-arc;
+  }
+
+  ::selection {
+    @apply bg-arc/30 text-ink;
+  }
+}
+
+/* The one orchestrated moment: the Jarvis mark "powers on" once when the sign-in screen loads. */
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-length);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes spin-up {
+  from {
+    opacity: 0;
+    transform: rotate(-140deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0);
+  }
+}
+
+@keyframes core-on {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.mark-animated .mark-spin {
+  transform-origin: 60px 60px;
+  animation: spin-up 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mark-animated .mark-ring {
+  stroke-dasharray: var(--ring-length);
+  animation: ring-draw 1s 0.1s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.mark-animated .mark-ring-late {
+  animation-delay: 0.35s;
+}
+.mark-animated .mark-core {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: core-on 0.45s 0.9s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark-animated .mark-spin,
+  .mark-animated .mark-ring,
+  .mark-animated .mark-core {
+    animation: none;
+  }
+}
