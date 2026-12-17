@@ -35,8 +35,14 @@ async def knowledge_base() -> KnowledgeBase:
     return _kb
 
 
+ERROR_CODES = {400: "invalid_request", 403: "forbidden", 404: "not_found", 409: "conflict", 413: "file_too_large"}
+
+
 def _error(message: str, status: int = 400) -> JSONResponse:
-    return JSONResponse({"error": message}, status_code=status)
+    # Same shape as the frontend's API contract: {"error": {"code", "message"}}.
+    return JSONResponse(
+        {"error": {"code": ERROR_CODES.get(status, "error"), "message": message}}, status_code=status
+    )
 
 
 def _guard(request: Request) -> JSONResponse | None:

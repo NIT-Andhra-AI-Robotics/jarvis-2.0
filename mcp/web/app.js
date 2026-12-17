@@ -78,7 +78,7 @@ async function api(method, url, body) {
   }
   const response = await fetch(url, options);
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+  if (!response.ok) throw new Error(data.error?.message || `Request failed (${response.status})`);
   return data;
 }
 
@@ -325,7 +325,7 @@ function startUpload(file) {
       item.progress = 0;
       refresh();
     } else {
-      fail(item, data.error || `Upload failed (${xhr.status}).`);
+      fail(item, data.error?.message || `Upload failed (${xhr.status}).`);
     }
   };
   xhr.onerror = () => fail(item, "Network error during upload.");
