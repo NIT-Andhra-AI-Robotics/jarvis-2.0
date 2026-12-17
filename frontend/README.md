@@ -1,50 +1,61 @@
-# React + TypeScript + Vite
+# Jarvis 2.0 — Frontend (Core Chat & Authentication)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The web app people use to sign in and chat with Jarvis.
 
-Currently, two official plugins are available:
+**Status:** Stage 1 — project setup, page routing, and the Login and Signup screens.
+There is **no backend yet**, so signing in or signing up shows "Can't reach the Jarvis server".
+That is expected: the forms make real requests and nothing is faked.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Run it
 
-## Expanding the ESLint configuration
+Needs Node.js 22 or newer (tested on 22 and 24).
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```sh
+cd frontend
+npm install          # first time only, and whenever package.json changes
+cp .env.example .env.local   # optional: your own settings (Windows: copy .env.example .env.local)
+npm run dev          # open the address it prints (usually http://localhost:5173)
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Other commands:
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+| Command | What it does |
+|---|---|
+| `npm run build` | Type-checks, then builds the production files into `dist/` |
+| `npm run typecheck` | Checks TypeScript types only |
+| `npm run lint` | Checks code quality and accessibility rules (ESLint) — must show no warnings |
+| `npm run preview` | Serves the built `dist/` locally |
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+## Settings (`.env.local`)
+
+| Setting | Meaning |
+|---|---|
+| `VITE_API_BASE_URL` | Where API requests go. Keep `/api` in development. |
+| `VITE_DEV_API_TARGET` | Backend address Vite forwards `/api` to in development. |
+| `VITE_ENABLE_GOOGLE_AUTH` | `true` shows "Continue with Google". Keep `false` until the backend supports it. |
+| `VITE_ALLOWED_EMAIL_DOMAINS` | Comma-separated college email domains for signup. Empty = any email. |
+
+## Folder structure
+
 ```
+src/
+  app/            app-wide setup — router.tsx lists every page address
+  pages/          one file per screen (Login, Signup, Chat placeholder, 404)
+  features/
+    auth/         everything about signing in: forms, checks, API calls, data types
+  components/ui/  reusable building blocks (Button, TextField, PasswordField, Alert, Logo)
+  lib/            shared helpers: settings (env), Axios client (http), error messages (errors)
+  styles/         Tailwind setup and the design tokens (colours, fonts)
+```
+
+Each feature keeps its own screens, logic and API calls together, so chat (next stage) lives in
+`features/chat/` without touching auth.
+
+## How it talks to the backend
+
+- Normal requests use the Axios client in `src/lib/http.ts`, with cookies included.
+- The session is expected to be an **httpOnly cookie** set by the backend (the browser can't read it,
+  which protects it from malicious scripts). No tokens are stored in the browser.
+- In development, Vite forwards `/api/...` to `VITE_DEV_API_TARGET`, so the browser sees one origin.
+- Endpoints and data shapes are in `docs/api-contract.md` (added in the next stage, for agreement
+  with the backend team).
