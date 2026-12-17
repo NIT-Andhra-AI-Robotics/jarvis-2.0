@@ -45,6 +45,23 @@ export interface KnowledgeBase {
   }
 }
 
+/** One page, slide, section or block of lines from GET /api/documents/{id}/content. */
+export interface DocumentSegment {
+  idx: number
+  unit: 'page' | 'slide' | 'section' | 'lines'
+  number: number
+  end_number: number | null
+  label: string | null
+  text: string
+  /** Ready-made label such as "Page 3", "Slide 8" or "Lines 81–160". */
+  location: string
+}
+
+export interface DocumentContent {
+  document: KbDocument
+  segments: DocumentSegment[]
+}
+
 export type UploadStatus = 'uploading' | 'processing' | 'completed' | 'failed' | 'cancelled'
 
 /** One file in the upload queue, from picking it until it is indexed (or fails). */

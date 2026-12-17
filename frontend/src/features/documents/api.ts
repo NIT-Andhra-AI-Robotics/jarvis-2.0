@@ -1,6 +1,6 @@
 import { env } from '@/lib/env'
 import { http } from '@/lib/http'
-import type { KbDocument, KbFolder, KnowledgeBase } from './types'
+import type { DocumentContent, KbDocument, KbFolder, KnowledgeBase } from './types'
 
 // Requests to the knowledge base API served by the Jarvis MCP server (mcp/rag/api.py).
 // In development Vite forwards these paths to VITE_DEV_DOCS_API_TARGET (see vite.config.ts).
@@ -66,7 +66,21 @@ export async function deleteFolder(id: string): Promise<void> {
   await http.delete(`/folders/${id}`, WRITE)
 }
 
+/** Text the backend extracted from a document, one entry per page, slide, section or line block. */
+export async function getDocumentContent(id: string, signal?: AbortSignal): Promise<DocumentContent> {
+  const { data } = await http.get<DocumentContent>(`/documents/${id}/content`, { signal })
+  return data
+}
+
 /** Link that downloads the original uploaded file. */
 export function downloadUrl(id: string): string {
   return `${env.apiBaseUrl}/documents/${id}/file?download=1`
+}
+
+/** Types the backend serves inline, so the browser can show the original file itself. */
+export const BROWSER_VIEWABLE = new Set(['.pdf', '.txt'])
+
+/** Link that opens the original file in the browser (PDF and TXT only; others download). */
+export function openUrl(id: string): string {
+  return `${env.apiBaseUrl}/documents/${id}/file`
 }

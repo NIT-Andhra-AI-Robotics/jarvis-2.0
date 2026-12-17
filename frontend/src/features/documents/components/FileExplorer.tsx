@@ -4,6 +4,7 @@ import {
   CircleAlert,
   CircleCheck,
   Download,
+  Eye,
   Folder,
   FolderInput,
   FolderOpen,
@@ -36,6 +37,7 @@ import {
   useRenameFolder,
 } from '../hooks'
 import type { KbDocument, KbFolder } from '../types'
+import { DocumentViewer } from './DocumentViewer'
 import { ConfirmDialog, MoveDialog, NameDialog } from './ExplorerDialogs'
 import { FileTypeIcon } from './FileTypeIcon'
 
@@ -68,6 +70,9 @@ export function FileExplorer({ folders, documents, selectedFolderId, onSelectFol
   const [query, setQuery] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null | undefined>(undefined)
+  const [openDocId, setOpenDocId] = useState<string | null>(null)
+  // Look the document up on every render so the viewer follows live status and renames.
+  const openDoc = openDocId ? documents.find((d) => d.id === openDocId) : undefined
 
   const createFolder = useCreateFolder()
   const renameFolder = useRenameFolder()
@@ -212,15 +217,23 @@ export function FileExplorer({ folders, documents, selectedFolderId, onSelectFol
           style={{ paddingLeft: `${depth * 1.1 + 0.35}rem` }}
         >
           <FileTypeIcon ext={doc.ext} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] text-ink">{doc.name}</p>
-            <p className="truncate text-[12px] text-muted">
+          <button
+            type="button"
+            onClick={() => setOpenDocId(doc.id)}
+            aria-label={`Open ${doc.name}`}
+            className="min-w-0 flex-1 text-left"
+          >
+            <span className="block truncate text-[14px] text-ink group-hover:text-arc">{doc.name}</span>
+            <span className="block truncate text-[12px] text-muted">
               {extLabel(doc.ext)} · {formatSize(doc.size)} · {formatDate(doc.created_at)}
               {path && ` · ${path}`}
-            </p>
-          </div>
+            </span>
+          </button>
           <StatusBadge doc={doc} />
           <RowMenu label={`Actions for ${doc.name}`}>
+            <DropdownMenuItem onSelect={() => setOpenDocId(doc.id)}>
+              <Eye /> Open
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setPending({ kind: 'rename-document', doc })}>
               <Pencil /> Rename
             </DropdownMenuItem>
@@ -333,6 +346,8 @@ export function FileExplorer({ folders, documents, selectedFolderId, onSelectFol
           </p>
         )}
       </div>
+
+      {openDoc && <DocumentViewer doc={openDoc} onClose={() => setOpenDocId(null)} />}
 
       <ExplorerDialog
         pending={pending}

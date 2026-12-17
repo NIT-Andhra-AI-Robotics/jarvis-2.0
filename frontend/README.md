@@ -67,6 +67,7 @@ Upload documents into the knowledge base and organise them in folders.
 
 - **Upload:** drag files onto the drop area or click it to browse (PDF, DOCX, PPTX, TXT, up to 50 MB). Each file gets a row with its type, size and a small progress bar that shows *Uploading*, then *Processing* (reading, indexing), then *Completed* or *Failed* with the reason. The × cancels an upload or its processing.
 - **Files:** a folder tree with document counts. Click a folder to make it the upload target, use ⋯ to create subfolders or rename, move or delete, and drag a document onto a folder to move it. Each document shows its type, size, upload date and status. Search matches names and folder paths.
+- **Open:** click a document (or ⋯ → Open) to see the text the RAG pipeline extracted from it, by page, slide, section or line range. PDF and TXT files also have *Open original*, which shows the file in a new tab; every type can be downloaded.
 
 Code: `src/features/documents/` (API calls, TanStack Query hooks, upload queue, components) and `src/pages/DocumentsPage.tsx`. Shared shadcn/ui components are in `src/components/ui/` (`progress`, `dropdown-menu`, `dialog`), and `components.json` lets `npx shadcn@latest add <name>` add more.
 
