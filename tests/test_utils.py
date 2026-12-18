@@ -197,14 +197,8 @@ def allow_loopback_http(
 
     allowed_port_set = {int(port) for port in allowed_ports}
     mapped_hosts = {host.lower().rstrip("."): int(port) for host, port in (host_ports or {}).items()}
-    orig_require_public = web_fetch.require_public
     orig_public_url = web_fetch.public_url
     orig_resolve = web_fetch.PublicResolver.resolve
-
-    def patched_require_public(host: str) -> None:
-        if host == "127.0.0.1":
-            return None
-        return orig_require_public(host)
 
     def patched_public_url(value: str | URL) -> URL:
         try:
@@ -240,8 +234,7 @@ def allow_loopback_http(
         return await orig_resolve(self, host, port=port, family=family)
 
     with ExitStack() as stack:
-        active = [stack.enter_context(patch.object(web_fetch, "require_public", patched_require_public))]
-        active.append(stack.enter_context(patch.object(web_fetch.PublicResolver, "resolve", patched_resolve)))
+        active = [stack.enter_context(patch.object(web_fetch.PublicResolver, "resolve", patched_resolve))]
         if allowed_port_set:
             active.append(stack.enter_context(patch.object(web_fetch, "public_url", patched_public_url)))
             active.append(stack.enter_context(patch.object(web_search, "public_url", patched_public_url)))
