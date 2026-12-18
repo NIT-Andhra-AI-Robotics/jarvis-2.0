@@ -2,6 +2,8 @@
 @import '@fontsource/chakra-petch/600.css';
 @import '@fontsource-variable/ibm-plex-sans/wght.css';
 @import 'tailwindcss';
+/* Enter/exit animations used by the shadcn/ui components (dialog, dropdown menu). */
+@import 'tw-animate-css';
 
 /* Design tokens — the only colours and fonts the app uses. */
 @theme {

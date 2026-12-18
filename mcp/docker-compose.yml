@@ -27,8 +27,15 @@ services:
       MCP_PORT: "8000"
       SEARXNG_URL: http://searxng:8080
       PYTHONDONTWRITEBYTECODE: "1"
+      # Optional: enables Claude answers. Without it, /api/ask returns retrieved passages only.
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+    volumes:
+      - jarvis-data:/data
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
       searxng:
         condition: service_healthy
+
+volumes:
+  jarvis-data:

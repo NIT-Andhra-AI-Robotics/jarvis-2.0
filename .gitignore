@@ -1,2 +1,4 @@
 virenv
 /.env
+/mcp/data/
+__pycache__/

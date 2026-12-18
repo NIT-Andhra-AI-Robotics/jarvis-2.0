@@ -71,3 +71,61 @@ python mcp/eval_web_search.py --live http://127.0.0.1:8000/mcp
 The default tier uses fixtures, runs HTML and PDF extraction, and checks schema, rule IDs, fallback, output budget, and private-address handling. It emits a JSON report and exits with status 1 if a check fails. Omitted `expected_route` defaults to `web_search`. Cases marked `local_rag` or `direct_llm` are counted as skipped and are available to Track 2.
 
 The live tier calls both `add` and `web_search` on the configured MCP endpoint and requires usable search text. To choose a different query, run `python mcp/client.py --endpoint http://127.0.0.1:8000/mcp --query "DRV8833 datasheet"`.
+
+# Document knowledge base (RAG)
+
+The same server hosts a document knowledge base. Open `http://127.0.0.1:8000/` to upload PDF, DOCX, PPTX and TXT files, organise them in folders, and ask questions. Each answer shows the document and page, slide, section or line range behind it.
+
+```sh
+python -m pip install -r mcp/requirements.txt
+export ANTHROPIC_API_KEY=...        # optional, see below
+python mcp/server.py                # UI at http://127.0.0.1:8000/, MCP at /mcp
+```
+
+## Pipeline
+
+1. **Upload**: `POST /api/documents` streams the file to `JARVIS_DATA_DIR/files/`, checks its extension, signature and size, and queues it. The response returns at once; processing runs in the background.
+2. **Extract** (`rag/extract.py`): PDF text per page (pypdf), PPTX text, tables and speaker notes per slide (python-pptx), DOCX per page when Word recorded page breaks in the file, otherwise per heading section (python-docx), and TXT in blocks of 80 lines. No page number is estimated.
+3. **Chunk** (`rag/chunking.py`): about 1,000 characters with 180 characters of overlap, cut on paragraph or sentence boundaries. A chunk never crosses a page or slide, so it has exactly one location. Character offsets are kept for highlighting.
+4. **Embed** (`rag/embeddings.py`): `BAAI/bge-small-en-v1.5` through fastembed (ONNX on CPU, no API key, downloads about 70 MB into `JARVIS_DATA_DIR/models` on first use). If that fails, a hashed bag-of-words embedder is used instead.
+5. **Store** (`rag/store.py`): SQLite holds folders, documents, page and slide text, chunks and embeddings. Search runs as cosine similarity over an in-memory numpy matrix that is rebuilt only when the index changes.
+6. **Answer** (`rag/answer.py`): the question is embedded and the top 6 chunks above a relevance floor are kept. Claude (`JARVIS_LLM_MODEL`, default `claude-opus-5-5`) receives them as numbered excerpts and must return JSON with `answerable`, an answer carrying `[n]` markers, and a verbatim quote per cited excerpt.
+
+## Citations
+
+The model can only point at excerpt numbers. The server drops any number that wasn't retrieved, renumbers the rest, and builds each source from the stored chunk: document, page or slide, and character offsets. A quote is used for highlighting only when it is found in the chunk text; otherwise the whole chunk is highlighted. If nothing passes the relevance floor, or the model reports that the excerpts don't answer the question, the answer has no sources. Clicking a source opens the viewer at the cited page or slide with the passage highlighted. For PDFs, "Open at page N" opens the original at `#page=N`.
+
+Without Anthropic credentials, `/api/ask` returns the closest passages with their locations, labelled as passages rather than an answer.
+
+## HTTP API
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/kb` | Folders, documents, statistics, configuration |
+| POST | `/api/documents` | Multipart upload (`file`, optional `folder_id`) |
+| GET/PATCH/DELETE | `/api/documents/{id}` | Read, rename or move (`name`, `folder_id`), delete |
+| POST | `/api/documents/{id}/cancel` | Cancel processing |
+| GET | `/api/documents/{id}/file` | Original file (`?download=1` to force a download) |
+| GET | `/api/documents/{id}/content` | Extracted text per page, slide, section or line block |
+| POST | `/api/folders`, PATCH/DELETE `/api/folders/{id}` | Create, rename, move or delete folders (contents move up one level) |
+| POST | `/api/ask` | `{"question", "history"?, "folder_id"?}`: answer and sources |
+| GET | `/api/search?q=` | Retrieval only |
+
+Write requests must send `X-Jarvis-Request: 1`. This forces a CORS preflight, which the server never approves, so other websites can't change the knowledge base. The API has no authentication: keep it bound to `127.0.0.1`, as the defaults and Compose file do.
+
+MCP clients get two more tools: `search_documents` (passages with locations) and `ask_documents` (grounded answer with sources).
+
+## Configuration
+
+| Variable | Default | |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | unset | Enables Claude answers (`ant auth login` also works) |
+| `JARVIS_LLM_MODEL` | `claude-opus-5-5` | Answer model |
+| `JARVIS_DATA_DIR` | `mcp/data` (`/data` in Docker) | Files, SQLite index, model cache |
+| `RAG_MAX_UPLOAD_MB` | `50` | Upload limit |
+| `RAG_TOP_K` | `6` | Chunks passed to the model |
+| `RAG_MIN_SCORE` | `0.5` (fastembed), `0.12` (hash) | Relevance floor |
+| `RAG_EMBEDDER` / `RAG_EMBED_MODEL` | `fastembed` / `BAAI/bge-small-en-v1.5` | Set `RAG_EMBEDDER=hash` to skip the model download |
+| `RAG_INGEST_WORKERS` | `2` | Documents processed concurrently |
+
+Changing the embedding model re-embeds existing documents on the next start. Scanned PDFs without a text layer fail with a message asking for OCR.
