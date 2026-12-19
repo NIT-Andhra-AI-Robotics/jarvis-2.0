@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AuthShell } from '@/features/auth/components/AuthShell'
 import { ChatPage } from '@/pages/ChatPage'
+import { DocumentsPage } from '@/pages/DocumentsPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SignupPage } from '@/pages/SignupPage'
@@ -17,5 +18,6 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '/chat', element: <ChatPage /> },
+  { path: '/documents', element: <DocumentsPage /> },
   { path: '*', element: <NotFoundPage /> },
 ])
