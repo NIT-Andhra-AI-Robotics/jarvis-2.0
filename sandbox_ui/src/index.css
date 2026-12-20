@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 22% 9%;
+    --foreground: 220 20% 88%;
+    --card: 222 20% 11.5%;
+    --border: 222 16% 19%;
+    --muted: 222 16% 15%;
+    --muted-foreground: 220 10% 60%;
+    --primary: 212 90% 70%;
+    --primary-foreground: 222 30% 10%;
+    --success: 150 45% 62%;
+    --destructive: 6 80% 70%;
+    --warning: 40 85% 65%;
+    color-scheme: dark;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background font-sans text-foreground antialiased; }
+  ::selection { background: hsl(var(--primary) / 0.3); }
+  *:focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
