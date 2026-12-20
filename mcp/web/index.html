@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JARVIS · Knowledge Base</title>
+  <link rel="stylesheet" href="/ui/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn only-narrow" id="toggle-explorer" aria-label="Show documents" title="Documents">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">JARVIS</span>
+      <span class="brand-sub">Knowledge Base</span>
+    </div>
+    <div class="topbar-meta" id="kb-stats" aria-live="polite"></div>
+  </header>
+
+  <main class="layout">
+    <aside class="explorer" id="explorer" aria-label="Documents">
+      <div class="explorer-head">
+        <h2>Documents <span class="count" id="doc-count">0</span></h2>
+        <div class="head-actions">
+          <button class="icon-btn" id="new-folder" title="New folder" aria-label="New folder">
+            <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="file-input" multiple accept=".pdf,.docx,.pptx,.txt" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span class="dz-text"><strong>Drop files</strong> or <span class="link">browse</span></span>
+        <span class="dz-hint" id="dz-hint">PDF, DOCX, PPTX, TXT</span>
+      </label>
+      <div class="upload-target" id="upload-target"></div>
+      <ul class="uploads" id="uploads" aria-label="Uploads"></ul>
+
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Search documents" autocomplete="off">
+      </div>
+
+      <div class="tree" id="tree" role="tree" aria-label="Folders and documents"></div>
+    </aside>
+
+    <section class="chat" aria-label="Ask your documents">
+      <div class="messages" id="messages"></div>
+      <form class="composer" id="composer">
+        <div class="scope" id="scope"></div>
+        <div class="composer-row">
+          <textarea id="question" rows="1" placeholder="Ask about your documents…" maxlength="2000" required></textarea>
+          <button class="send" id="send" type="submit" aria-label="Send">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="viewer" id="viewer" aria-label="Document viewer" hidden>
+      <div class="viewer-head">
+        <div class="viewer-title" id="viewer-title"></div>
+        <button class="icon-btn" id="viewer-close" aria-label="Close viewer" title="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="viewer-tabs" id="viewer-tabs"></div>
+      <div class="viewer-body" id="viewer-body"></div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="modal" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="/ui/app.js" type="module"></script>
+</body>
+</html>

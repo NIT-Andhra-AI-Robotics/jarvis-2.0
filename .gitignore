@@ -8,11 +8,12 @@ __pycache__/
 *.pyc
 *.pyo
 
-# SQLite database
+# SQLite database and RAG data
 *.db
 *.db-wal
 *.db-shm
 *.db-journal
+/mcp/data/
 
 # Environment variables and secrets
 .env

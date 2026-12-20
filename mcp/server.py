@@ -2,6 +2,8 @@ import os
 
 from fastmcp import FastMCP
 
+from rag.api import register as register_knowledge_base
+from tools.documents import ask_documents, search_documents
 from tools.math_tools import add
 from tools.web_search import web_search
 
@@ -9,6 +11,9 @@ from tools.web_search import web_search
 mcp = FastMCP("Jarvis")
 mcp.tool(add)
 mcp.tool(web_search)
+mcp.tool(search_documents)
+mcp.tool(ask_documents)
+register_knowledge_base(mcp)
 
 
 if __name__ == "__main__":
