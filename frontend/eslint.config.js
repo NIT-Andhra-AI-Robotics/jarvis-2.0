@@ -33,7 +33,7 @@ export default defineConfig([
   },
   {
     // Config files run in Node, not the browser.
-    files: ['vite.config.ts', 'eslint.config.js'],
+    files: ['vite.config.ts', 'vitest.config.ts', 'eslint.config.js'],
     languageOptions: { globals: globals.node },
   },
   {

@@ -1,11 +1,13 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 import { toFriendlyError } from '@/lib/errors'
-import { login } from '../api'
+import { login, UnexpectedAuthResponseError } from '../api'
+import { pathAfterSignIn } from '../redirect'
+import { useAuth } from '../session'
 import { validateEmail, validateLoginPassword } from '../validation'
 
 const FIELDS = ['email', 'password'] as const
@@ -22,6 +24,8 @@ function check(values: Values): Errors {
 
 export function LoginForm() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const signedIn = useAuth((s) => s.signedIn)
   const [values, setValues] = useState<Values>({ email: '', password: '' })
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState<string>()
@@ -56,9 +60,14 @@ export function LoginForm() {
 
     setSubmitting(true)
     try {
-      await login({ email: values.email.trim().toLowerCase(), password: values.password })
-      await navigate('/chat', { replace: true })
+      const user = await login({ email: values.email.trim().toLowerCase(), password: values.password })
+      signedIn(user)
+      await navigate(pathAfterSignIn(location.state), { replace: true })
     } catch (error) {
+      if (error instanceof UnexpectedAuthResponseError) {
+        setFormError(error.message)
+        return
+      }
       const friendly = toFriendlyError(error, { 401: 'Email or password is incorrect.' })
       setErrors({ email: friendly.fields.email, password: friendly.fields.password })
       setFormError(friendly.message)
