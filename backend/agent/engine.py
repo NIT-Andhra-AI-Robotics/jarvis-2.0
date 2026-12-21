@@ -17,26 +17,27 @@ class AgentEngine:
     
     async def execute_tool(self, call):
         name = call.function.name
-        arguments = json.loads(call.function.arguments)
+        raw_args = call.function.arguments
 
-        result = await self.mcp.execute_tool(name, arguments)
+        try:
+            if isinstance(raw_args, dict):
+                arguments = raw_args
+            elif isinstance(raw_args, str) and raw_args.strip():
+                arguments = json.loads(raw_args)
+            else:
+                arguments = {}
 
-        
+            result = await self.mcp.execute_tool(name, arguments)
+            data = result.structured_content
+            if data is None:
+                data = [
+                    item.model_dump(mode="json")
+                    for item in result.content
+                ]
+        except Exception as exc:
+            data = {"error": str(exc)}
 
-        data = result.structured_content
-
-        if data is None:
-            data = [
-                item.model_dump(mode="json")
-                for item in result.content
-            ]
-
-     
-
-        tool_message = self.format_tool_result(call.id, data)
-
-
-        return tool_message
+        return self.format_tool_result(call.id, data)
 
 
     async def run(self, messages):

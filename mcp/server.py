@@ -5,11 +5,13 @@ from fastmcp import FastMCP
 from rag.api import register as register_knowledge_base
 from tools.documents import ask_documents, search_documents
 from tools.math_tools import add
+from tools.sandbox_tools import run_code
 from tools.web_search import web_search
 
 
 mcp = FastMCP("Jarvis")
 mcp.tool(add)
+mcp.tool(run_code)
 mcp.tool(web_search)
 mcp.tool(search_documents)
 mcp.tool(ask_documents)

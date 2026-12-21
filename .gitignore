@@ -21,6 +21,9 @@ __pycache__/
 # Testing cache
 .pytest_cache/
 
+# MCP safety audit logs
+mcp/safety logs/*.jsonl
+
 # IDE configuration
 .vscode/
 .idea/

@@ -5,7 +5,7 @@ from backend.config import MCP_SERVER_URL
 class MCPClient:
 
     def __init__(self):
-        self.client = Client(MCP_SERVER_URL)
+        self.client = Client(MCP_SERVER_URL, timeout=60)
 
     async def get_tools(self):
         async with self.client:
