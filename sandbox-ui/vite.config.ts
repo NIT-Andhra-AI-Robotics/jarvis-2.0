@@ -6,6 +6,13 @@ export default defineConfig({
   plugins: [react()],
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
   server: {
-    proxy: { "/api": { target: "http://localhost:8787", changeOrigin: true } },
+    // forwards /api/* to the FastAPI backend and strips the /api prefix
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8001",
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api/, ""),
+      },
+    },
   },
 });
