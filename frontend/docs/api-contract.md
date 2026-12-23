@@ -27,7 +27,7 @@ Legend: ✅ exists and verified in code · 🟡 proposed (not implemented on the
 | Errors | FastAPI defaults: `{"detail": "..."}` or, for validation (422), `{"detail": [ ... ]}` | The frontend reads both. See §5. |
 | CORS | Not configured | Fine in development (same origin through the Vite proxy). For deployment see §6. |
 | Auth | **None** | Checked on 20 Dec 2026: the backend has no `/auth/...` routes and no user, login or password code. See §4.4. |
-| MCP tools the agent can use | `add`, `web_search`, `search_documents`, `ask_documents` | Registered in `mcp/server.py`. The client is never told which ones ran (see §2.2 and §4.1). |
+| MCP tools the agent can use | `add`, `run_code`, `web_search`, `search_documents`, `ask_documents` | Registered in `mcp/server.py`. The client is never told which ones ran (see §2.2 and §4.1). |
 
 ---
 
@@ -107,7 +107,7 @@ type ToolCallStatus = 'running' | 'completed' | 'failed'
 
 interface ToolCall {
   id: string                          // the LLM's tool_call id, e.g. "call_abc123"
-  name: string                        // MCP tool name: "add" | "web_search" | "search_documents" | "ask_documents" (unknown names are shown as-is)
+  name: string                        // MCP tool name: "add" | "run_code" | "web_search" | "search_documents" | "ask_documents" (unknown names are shown as-is)
   arguments: Record<string, unknown>  // parsed JSON arguments the model sent
   status: ToolCallStatus              // 'running' only ever comes from streaming (§4.3)
   summary?: string                    // short human-readable result, e.g. "5 results"

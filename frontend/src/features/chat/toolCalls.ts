@@ -15,6 +15,7 @@ export const MAX_TOOL_CALLS = 20
 /** Friendly names for the tools the Jarvis MCP server has today. Unknown tools keep their own name. */
 const TOOL_LABELS: Record<string, string> = {
   add: 'Calculator',
+  run_code: 'Run code',
   web_search: 'Web search',
   search_documents: 'Search documents',
   ask_documents: 'Ask documents',
