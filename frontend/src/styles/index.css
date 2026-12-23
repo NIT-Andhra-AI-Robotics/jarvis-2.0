@@ -96,3 +96,92 @@
     animation: none;
   }
 }
+
+/* Jarvis's answers (Markdown). Scoped to .chat-markdown so nothing else on the site changes. */
+.chat-markdown {
+  @apply text-[15px] leading-relaxed break-words text-ink/95;
+
+  & > * + * {
+    @apply mt-3;
+  }
+  & h1,
+  & h2,
+  & h3,
+  & h4 {
+    @apply mt-5 font-display font-semibold text-ink;
+  }
+  & h1 {
+    @apply text-[20px];
+  }
+  & h2 {
+    @apply text-[18px];
+  }
+  & h3,
+  & h4 {
+    @apply text-[16px];
+  }
+  & a {
+    @apply text-arc underline decoration-arc/40 underline-offset-2 hover:decoration-arc;
+  }
+  & strong {
+    @apply font-semibold text-ink;
+  }
+  & ul,
+  & ol {
+    @apply pl-5;
+  }
+  & ul {
+    @apply list-disc;
+  }
+  & ol {
+    @apply list-decimal;
+  }
+  & li + li {
+    @apply mt-1;
+  }
+  & li::marker {
+    @apply text-muted;
+  }
+  /* GitHub-style task lists (- [x] done) */
+  & ul:has(> li > input[type='checkbox']) {
+    @apply list-none pl-1;
+  }
+  & input[type='checkbox'] {
+    @apply mr-2 align-middle accent-arc;
+  }
+  & blockquote {
+    @apply border-l-2 border-line pl-4 text-muted;
+  }
+  & hr {
+    @apply border-line;
+  }
+  & code {
+    @apply rounded-[5px] bg-field px-1.5 py-0.5 text-[13.5px];
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  & pre {
+    @apply overflow-x-auto rounded-[10px] border border-line bg-field p-3.5 text-[13.5px] leading-normal;
+  }
+  & pre code {
+    @apply bg-transparent p-0;
+  }
+  & .chat-table {
+    @apply overflow-x-auto rounded-[10px] border border-line;
+  }
+  & table {
+    @apply w-full border-collapse text-[14px];
+  }
+  & th,
+  & td {
+    @apply border-b border-line px-3 py-2 text-left align-top;
+  }
+  & th {
+    @apply bg-panel font-semibold text-ink;
+  }
+  & tr:last-child td {
+    @apply border-b-0;
+  }
+  & del {
+    @apply text-muted;
+  }
+}
