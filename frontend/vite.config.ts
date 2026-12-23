@@ -3,6 +3,15 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
+/**
+ * The chat backend's routes have no /api prefix (POST /sessions, not /api/sessions),
+ * so /api/sessions is forwarded as /sessions. See docs/api-contract.md, section 1.
+ */
+function stripApiPrefix(path: string): string {
+  const rest = path.replace(/^\/api(?=[/?]|$)/, '')
+  return rest.startsWith('/') ? rest : `/${rest}`
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -27,6 +36,7 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: env.VITE_DEV_API_TARGET || 'http://127.0.0.1:8001',
           changeOrigin: true,
+          rewrite: stripApiPrefix,
         },
       },
     },

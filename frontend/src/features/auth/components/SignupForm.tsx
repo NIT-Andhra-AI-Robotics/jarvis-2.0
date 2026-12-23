@@ -1,12 +1,14 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 import { env } from '@/lib/env'
 import { toFriendlyError } from '@/lib/errors'
-import { signup } from '../api'
+import { signup, UnexpectedAuthResponseError } from '../api'
+import { pathAfterSignIn } from '../redirect'
+import { useAuth } from '../session'
 import { PASSWORD_MIN, validateEmail, validateName, validateNewPassword } from '../validation'
 
 const FIELDS = ['name', 'email', 'password'] as const
@@ -28,6 +30,8 @@ const emailHint = env.allowedEmailDomains.length
 
 export function SignupForm() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const signedIn = useAuth((s) => s.signedIn)
   const [values, setValues] = useState<Values>({ name: '', email: '', password: '' })
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState<string>()
@@ -62,13 +66,18 @@ export function SignupForm() {
 
     setSubmitting(true)
     try {
-      await signup({
+      const user = await signup({
         name: values.name.trim(),
         email: values.email.trim().toLowerCase(),
         password: values.password,
       })
-      await navigate('/chat', { replace: true })
+      signedIn(user)
+      await navigate(pathAfterSignIn(location.state), { replace: true })
     } catch (error) {
+      if (error instanceof UnexpectedAuthResponseError) {
+        setFormError(error.message)
+        return
+      }
       const friendly = toFriendlyError(error, {
         409: 'An account with this email already exists. Sign in instead.',
       })
