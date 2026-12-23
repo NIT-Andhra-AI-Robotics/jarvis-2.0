@@ -35,7 +35,10 @@ class TestMCPServer(unittest.IsolatedAsyncioTestCase):
             tools = await client.list_tools()
 
         by_name = {tool.name: tool for tool in tools}
-        self.assertEqual(set(by_name), {"add", "web_search"})
+        self.assertEqual(
+            set(by_name),
+            {"add", "run_code", "web_search", "search_documents", "ask_documents"},
+        )
 
         add_tool = by_name["add"]
         self.assertIsNone(add_tool.description)
@@ -44,6 +47,15 @@ class TestMCPServer(unittest.IsolatedAsyncioTestCase):
             add_tool.input_schema["properties"],
             {"a": {"type": "integer"}, "b": {"type": "integer"}},
         )
+
+        sandbox_tool = by_name["run_code"]
+        self.assertEqual(sandbox_tool.input_schema["required"], ["language", "code"])
+
+        docs_search_tool = by_name["search_documents"]
+        self.assertEqual(docs_search_tool.input_schema["required"], ["query"])
+
+        docs_ask_tool = by_name["ask_documents"]
+        self.assertEqual(docs_ask_tool.input_schema["required"], ["question"])
 
         search_tool = by_name["web_search"]
         self.assertIn("Search public references.", search_tool.description or "")

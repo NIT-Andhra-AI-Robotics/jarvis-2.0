@@ -4,7 +4,6 @@ import unittest
 from unittest.mock import patch
 
 from fastmcp import FastMCP
-from fastmcp.exceptions import ToolError
 from fastmcp.tools import ToolResult
 from mcp.types import TextContent
 
@@ -85,7 +84,7 @@ class TestAgentEngine(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(fake_openai.requests), 1)
         self.assertEqual(
             {tool["function"]["name"] for tool in fake_openai.requests[0].tools},
-            {"add", "web_search"},
+            {"add", "run_code", "web_search", "search_documents", "ask_documents"},
         )
         self.assertEqual(
             updated,
@@ -190,38 +189,50 @@ class TestAgentEngine(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(len(fake_openai.requests), 2)
 
-    async def test_run_propagates_malformed_json_in_tool_arguments(self):
+    async def test_run_returns_tool_error_payload_for_malformed_json_in_tool_arguments(self):
         scripted = [
             make_tool_completion([make_tool_call("add", "{not valid json", call_id="bad_json")]),
+            make_text_completion("Please provide valid arguments."),
         ]
 
         with (
             patch.object(mcp_client_mod, "MCP_SERVER_URL", mcp_server.mcp),
-            patch_async_openai(scripted),
+            patch_async_openai(scripted) as fake_openai,
         ):
             llm = LLMClient()
             try:
                 engine = AgentEngine(llm, MCPClient())
-                with self.assertRaises(json.JSONDecodeError):
-                    await engine.run([{"role": "user", "content": "Bad tool args"}])
+                answer, updated = await engine.run([{"role": "user", "content": "Bad tool args"}])
             finally:
                 await llm.close()
 
-    async def test_run_propagates_mcp_execution_error(self):
+        self.assertEqual(answer, "Please provide valid arguments.")
+        self.assertEqual(len(fake_openai.requests), 2)
+        tool_payload = json.loads(fake_openai.requests[1].messages[2]["content"])
+        self.assertIsInstance(tool_payload.get("error"), str)
+        self.assertTrue(tool_payload["error"])
+        self.assertEqual(updated[-1], {"role": "assistant", "content": "Please provide valid arguments."})
+
+    async def test_run_returns_tool_error_payload_on_mcp_execution_error(self):
         test_server = _build_fallback_test_server()
         scripted = [
             make_tool_completion([make_tool_call("broken_tool", {}, call_id="call_err")]),
+            make_text_completion("The tool failed."),
         ]
 
         with (
             patch.object(mcp_client_mod, "MCP_SERVER_URL", test_server),
-            patch_async_openai(scripted),
+            patch_async_openai(scripted) as fake_openai,
         ):
             llm = LLMClient()
             try:
                 engine = AgentEngine(llm, MCPClient())
                 with self.assertLogs("fastmcp", level=logging.ERROR):
-                    with self.assertRaisesRegex(ToolError, "tool boom"):
-                        await engine.run([{"role": "user", "content": "Trigger tool error"}])
+                    answer, _ = await engine.run([{"role": "user", "content": "Trigger tool error"}])
             finally:
                 await llm.close()
+
+        self.assertEqual(answer, "The tool failed.")
+        self.assertEqual(len(fake_openai.requests), 2)
+        tool_payload = json.loads(fake_openai.requests[1].messages[2]["content"])
+        self.assertIn("tool boom", tool_payload.get("error", ""))

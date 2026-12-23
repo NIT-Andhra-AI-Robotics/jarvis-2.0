@@ -19,7 +19,10 @@ class TestMCPClient(unittest.IsolatedAsyncioTestCase):
             tools = await client.get_tools()
 
         by_name = {entry["function"]["name"]: entry for entry in tools}
-        self.assertEqual(set(by_name), {"add", "web_search"})
+        self.assertEqual(
+            set(by_name),
+            {"add", "run_code", "web_search", "search_documents", "ask_documents"},
+        )
 
         add_tool = by_name["add"]
         self.assertEqual(add_tool["type"], "function")
@@ -39,7 +42,7 @@ class TestMCPClient(unittest.IsolatedAsyncioTestCase):
         with patch.object(mcp_client_mod, "MCP_SERVER_URL", mcp_server.mcp):
             client = MCPClient()
             tools = await client.get_tools()
-            self.assertEqual(len(tools), 2)
+            self.assertEqual(len(tools), 5)
 
             first = await client.execute_tool("add", {"a": 24, "b": 6})
             second = await client.execute_tool("add", {"a": -5, "b": 12})

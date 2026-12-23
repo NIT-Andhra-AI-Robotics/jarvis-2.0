@@ -1,6 +1,8 @@
 from contextlib import redirect_stdout
 import io
 import os
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -15,10 +17,40 @@ import server as mcp_server  # noqa: E402
 import tools.web_search as web_search_mod  # noqa: E402
 
 
+def _make_client_test_server(name: str, web_search_fn=None) -> FastMCP:
+    srv = FastMCP(name)
+
+    @srv.tool
+    def add(a: int, b: int) -> int:
+        return a + b
+
+    @srv.tool
+    def run_code(
+        language: str,
+        code: str,
+        timeout_seconds: int = 5,
+        memory_mb: int = 128,
+    ) -> dict:
+        return {"exit_code": 0, "stdout": "30", "error": None}
+
+    if web_search_fn is not None:
+        srv.tool(web_search_fn, name="web_search")
+
+    return srv
+
+
 class TestMCPClientScript(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         web_search_mod.cache.clear()
         self.addCleanup(web_search_mod.cache.clear)
+        self._tmp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp_dir.cleanup)
+        self._log_patch = patch.dict(
+            os.environ,
+            {"SANDBOX_LOG_FILE": str(Path(self._tmp_dir.name) / "sandbox.jsonl")},
+        )
+        self._log_patch.start()
+        self.addCleanup(self._log_patch.stop)
 
     async def test_main_succeeds_against_real_server_with_loopback_search(self):
         async def handle_page(request):
@@ -62,49 +94,28 @@ class TestMCPClientScript(unittest.IsolatedAsyncioTestCase):
                 await mcp_client.main(mcp_server.mcp, "ESP32 datasheet")
 
     async def test_main_validates_tool_presence_schema_query_match_and_usable_text(self):
-        missing_tool_srv = FastMCP("MissingTool")
-
-        @missing_tool_srv.tool
-        def add(a: int, b: int) -> int:
-            return a + b
+        missing_tool_srv = _make_client_test_server("MissingTool")
 
         with self.assertRaises(AssertionError):
             await mcp_client.main(missing_tool_srv, "q")
 
-        bad_schema_srv = FastMCP("BadSchema")
-
-        @bad_schema_srv.tool
-        def add(a: int, b: int) -> int:
-            return a + b
-
-        @bad_schema_srv.tool
-        def web_search(query: str) -> dict:
+        def bad_schema(query: str) -> dict:
             return {"unexpected": True}
+
+        bad_schema_srv = _make_client_test_server("BadSchema", bad_schema)
 
         with self.assertRaisesRegex(AssertionError, "Invalid search response schema"):
             await mcp_client.main(bad_schema_srv, "q")
 
-        mismatch_srv = FastMCP("QueryMismatch")
-
-        @mismatch_srv.tool
-        def add(a: int, b: int) -> int:
-            return a + b
-
-        @mismatch_srv.tool
-        def web_search(query: str) -> dict:
+        def mismatch(query: str) -> dict:
             return {"query": "different", "results": [], "error": None}
+
+        mismatch_srv = _make_client_test_server("QueryMismatch", mismatch)
 
         with self.assertRaisesRegex(AssertionError, "Search response query mismatch"):
             await mcp_client.main(mismatch_srv, "q")
 
-        empty_text_srv = FastMCP("EmptyText")
-
-        @empty_text_srv.tool
-        def add(a: int, b: int) -> int:
-            return a + b
-
-        @empty_text_srv.tool
-        def web_search(query: str) -> dict:
+        def empty_text(query: str) -> dict:
             return {
                 "query": query.strip(),
                 "results": [
@@ -118,6 +129,8 @@ class TestMCPClientScript(unittest.IsolatedAsyncioTestCase):
                 ],
                 "error": None,
             }
+
+        empty_text_srv = _make_client_test_server("EmptyText", empty_text)
 
         with self.assertRaisesRegex(AssertionError, "No usable search text"):
             await mcp_client.main(empty_text_srv, "q")
